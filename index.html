@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spiced Chickpea &amp; Coconut Stew — Accessible Recipe View</title>
+  <meta
+    name="description"
+    content="An accessible, dynamically scalable recipe view for Spiced Chickpea & Coconut Stew with keyboard support, screen reader live announcements, and narrow-screen usability."
+  >
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Skip link for keyboard and screen reader users -->
+  <a class="skip-link" href="#main-content">Skip to recipe</a>
+
+  <!-- Polite live region for scaling and boundary announcements -->
+  <div
+    id="servings-status"
+    class="sr-only"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  ></div>
+
+  <div class="page-shell">
+    <!-- Recipe Header Landmark -->
+    <header class="recipe-header">
+      <p class="recipe-eyebrow">One-Pot Weeknight Classic &middot; Vegan &middot; Gluten-Free</p>
+      <h1 class="recipe-title">Spiced Chickpea &amp; Coconut Stew</h1>
+      <p class="recipe-summary">
+        Crisp chickpeas simmered with toasted cumin, turmeric, fresh ginger, and creamy coconut milk,
+        finished with wilted greens and bright lime juice.
+      </p>
+
+      <!-- Structured recipe timing and yield metadata -->
+      <dl class="recipe-meta" aria-label="Recipe timing and yield">
+        <div class="meta-item">
+          <dt>Prep</dt>
+          <dd>15 min</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Cook</dt>
+          <dd>35 min</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Total</dt>
+          <dd>50 min</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Yield</dt>
+          <dd id="meta-yield">4 servings</dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- Main Recipe Landmark -->
+    <main id="main-content" class="recipe-main" tabindex="-1">
+      <!--
+        Sticky Control Region:
+        1. Compact Servings Adjuster (visible across all viewports)
+        2. Narrow-Screen Tab Switcher (< 768px only) directly beneath it
+        DOM order strictly matches left-to-right, top-to-bottom visual order.
+      -->
+      <div class="sticky-controls" id="sticky-controls">
+        <section class="servings-bar" aria-label="Servings scaler">
+          <div class="servings-stepper-group">
+            <label for="servings-input" class="servings-label">Servings</label>
+
+            <div class="stepper" role="group" aria-label="Adjust number of servings">
+              <button
+                type="button"
+                id="servings-dec"
+                class="stepper-btn"
+                aria-label="Decrease servings"
+                aria-disabled="false"
+              >
+                <span aria-hidden="true">&minus;</span>
+              </button>
+
+              <input
+                type="number"
+                id="servings-input"
+                class="servings-input"
+                value="4"
+                min="1"
+                max="24"
+                step="1"
+                inputmode="numeric"
+                aria-describedby="servings-hint"
+              >
+
+              <button
+                type="button"
+                id="servings-inc"
+                class="stepper-btn"
+                aria-label="Increase servings"
+                aria-disabled="false"
+              >
+                <span aria-hidden="true">+</span>
+              </button>
+            </div>
+
+            <span id="servings-hint" class="servings-hint">
+              <span class="sr-only">Enter a whole number between 1 and 24. Original recipe makes 4 servings.</span>
+              <span class="hint-visual" aria-hidden="true">1&ndash;24</span>
+            </span>
+
+            <span id="scale-badge" class="scale-badge" aria-hidden="true" hidden></span>
+          </div>
+
+          <button
+            type="button"
+            id="servings-reset"
+            class="reset-btn"
+            hidden
+          >
+            Reset to original (4 servings)
+          </button>
+
+          <!-- Shown only in print stylesheets so printed copies reflect the active scale -->
+          <p class="print-servings-note" id="print-servings-note">
+            Scaled for 4 servings (original recipe: 4 servings)
+          </p>
+        </section>
+
+        <!-- Narrow-Screen View Switcher (< 768px) -->
+        <nav class="section-nav" id="section-nav" aria-label="Recipe sections">
+          <div class="tablist" role="tablist" aria-label="Switch between Ingredients and Method">
+            <button
+              type="button"
+              id="tab-ingredients"
+              class="tab-btn"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-ingredients"
+              tabindex="0"
+            >
+              <span class="tab-label">Ingredients</span>
+              <span class="tab-count" id="tab-count-ingredients" aria-hidden="true">0/17</span>
+            </button>
+            <button
+              type="button"
+              id="tab-method"
+              class="tab-btn"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-method"
+              tabindex="-1"
+            >
+              <span class="tab-label">Method</span>
+              <span class="tab-count" id="tab-count-method" aria-hidden="true">0/6</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!--
+        Two-Column Desktop Grid (>= 768px) / Single-Column Tabbed View (< 768px):
+        DOM order is Ingredients first (left sidebar on desktop), Method second (right column on desktop).
+      -->
+      <div class="recipe-layout">
+        <!-- Ingredients Section -->
+        <section
+          id="panel-ingredients"
+          class="recipe-panel ingredients-panel"
+          aria-labelledby="heading-ingredients"
+        >
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-ingredients" class="panel-heading" tabindex="-1">Ingredients</h2>
+              <p class="panel-subtext" id="ingredients-progress">0 of 17 gathered</p>
+            </div>
+            <button
+              type="button"
+              id="clear-ingredients-btn"
+              class="text-action-btn"
+              hidden
+            >
+              Clear checked
+            </button>
+          </div>
+
+          <!-- Populated dynamically by app.js with semantic <ul>/<li> markup and native checkboxes -->
+          <div id="ingredients-container" class="ingredients-groups">
+            <noscript>
+              <p class="noscript-note">
+                JavaScript is disabled. Showing original quantities for 4 servings.
+              </p>
+              <ul class="ingredient-list">
+                <li class="ingredient-item">2 tablespoons extra-virgin olive oil</li>
+                <li class="ingredient-item">1 medium yellow onion, finely diced</li>
+                <li class="ingredient-item">4 cloves garlic, finely minced</li>
+                <li class="ingredient-item">1 1/2 tablespoons fresh ginger, finely grated</li>
+                <li class="ingredient-item">2 teaspoons ground cumin</li>
+                <li class="ingredient-item">1 1/2 teaspoons ground turmeric</li>
+                <li class="ingredient-item">3/4 teaspoon crushed red pepper flakes</li>
+                <li class="ingredient-item">1/2 teaspoon smoked paprika</li>
+                <li class="ingredient-item">2 cans (15 oz / 425 g) chickpeas, drained and rinsed</li>
+                <li class="ingredient-item">1 can (14 oz / 400 ml) full-fat coconut milk</li>
+                <li class="ingredient-item">2 1/2 cups low-sodium vegetable broth</li>
+                <li class="ingredient-item">4 cups packed baby spinach or lacinato kale, roughly chopped</li>
+                <li class="ingredient-item">To taste — fine sea salt and freshly cracked black pepper</li>
+                <li class="ingredient-item">1&ndash;2 tablespoons fresh lime juice</li>
+                <li class="ingredient-item">1/3 cup fresh cilantro leaves, roughly chopped</li>
+                <li class="ingredient-item">1/2 cup plain coconut or Greek yogurt, for swirling</li>
+                <li class="ingredient-item">For serving — warm flatbread or steamed basmati rice</li>
+              </ul>
+            </noscript>
+          </div>
+        </section>
+
+        <!-- Method Section -->
+        <section
+          id="panel-method"
+          class="recipe-panel method-panel"
+          aria-labelledby="heading-method"
+        >
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-method" class="panel-heading" tabindex="-1">Method</h2>
+              <p class="panel-subtext" id="method-progress">0 of 6 steps completed</p>
+            </div>
+            <button
+              type="button"
+              id="clear-steps-btn"
+              class="text-action-btn"
+              hidden
+            >
+              Reset steps
+            </button>
+          </div>
+
+          <!--
+            Narrow-Screen Inline Quick Reference (< 768px):
+            Lets cooks peek at scaled ingredient quantities without leaving their current step.
+          -->
+          <details id="quick-ingredients" class="quick-ingredients">
+            <summary class="quick-ingredients-summary">
+              <span class="summary-title" id="quick-ingredients-title">
+                Quick Ingredients (4 servings)
+              </span>
+              <span class="summary-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="quick-ingredients-body" id="quick-ingredients-list"></div>
+          </details>
+
+          <!-- Numbered step-by-step instructions populated and kept in sync by app.js -->
+          <ol id="method-list" class="method-list">
+            <noscript>
+              <li class="method-step">
+                <h3 class="step-title">1. Bloom the aromatics</h3>
+                <p>Warm olive oil in a Dutch oven over medium heat. Cook diced onion for 6 minutes until softened, then stir in garlic and ginger for 1 minute.</p>
+              </li>
+              <li class="method-step">
+                <h3 class="step-title">2. Toast the spices &amp; crisp the chickpeas</h3>
+                <p>Add cumin, turmeric, red pepper flakes, smoked paprika, and drained chickpeas. Cook for 4 minutes, stirring often, until fragrant and lightly golden.</p>
+              </li>
+              <li class="method-step">
+                <h3 class="step-title">3. Simmer with coconut milk &amp; broth</h3>
+                <p>Pour in coconut milk and vegetable broth, scraping up browned bits. Bring to a boil, then reduce to a gentle simmer for 18 minutes.</p>
+              </li>
+              <li class="method-step">
+                <h3 class="step-title">4. Mash lightly for body</h3>
+                <p>Use the back of a wooden spoon to crush roughly a quarter of the chickpeas against the side of the pot, then stir to thicken the stew.</p>
+              </li>
+              <li class="method-step">
+                <h3 class="step-title">5. Wilt the greens</h3>
+                <p>Fold in baby spinach or chopped kale and simmer for 3 minutes until tender and bright green. Season with sea salt and black pepper to taste.</p>
+              </li>
+              <li class="method-step">
+                <h3 class="step-title">6. Brighten &amp; serve</h3>
+                <p>Remove from heat and stir in fresh lime juice. Ladle into warm bowls and top with yogurt and fresh cilantro.</p>
+              </li>
+            </noscript>
+          </ol>
+        </section>
+      </div>
+    </main>
+
+    <footer class="recipe-footer">
+      <p>
+        Tip: Use <kbd>Tab</kbd> to navigate controls, <kbd>Space</kbd> to check off ingredients,
+        and <kbd>Left</kbd>/<kbd>Right</kbd> arrow keys on narrow screens to switch between Ingredients and Method.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,999 @@
+/* ==========================================================================
+   Accessible Recipe View — Stylesheet
+   Mobile-first (320px -> desktop), high-contrast tokens, strict visual = DOM
+   order, unmistakable :focus-visible rings, and print-friendly layout.
+   ========================================================================== */
+
+:root {
+  /* Palette (all text/background pairs verified >= 4.5:1 WCAG AA; UI borders >= 3:1) */
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3eee6;
+  --bg-hover: #ece5d9;
+
+  --ink-primary: #1c1917;   /* 17.7:1 on #fff, 16.5:1 on #faf7f2 */
+  --ink-secondary: #524b44; /* 8.4:1 on #fff, 7.9:1 on #faf7f2 */
+  --ink-muted: #5c554e;     /* 7.3:1 on #fff */
+
+  --accent: #9a3412;        /* 7.4:1 against #fff */
+  --accent-hover: #7c2d12;  /* 9.8:1 against #fff */
+  --accent-tint: #fdf1eb;   /* Soft warm highlight */
+  --accent-ink: #7c2d12;    /* 8.8:1 on #fdf1eb */
+
+  --success: #166534;       /* 7.1:1 against #fff */
+  --success-tint: #ecfdf3;  /* 6.7:1 with --success */
+  --success-border: #86efac;
+
+  --border-subtle: #ded6ca;
+  --border-control: #78716c; /* 4.8:1 on #fff (exceeds WCAG 1.4.11 3:1) */
+
+  /* Unmistakable high-contrast keyboard focus ring */
+  --focus-color: #005fcc;   /* 6.08:1 on #fff, 5.7:1 on #faf7f2 */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* Typography */
+  --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
+    "Helvetica Neue", sans-serif;
+
+  /* Spacing & Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-pill: 9999px;
+
+  --shadow-sticky: 0 2px 10px rgba(28, 25, 23, 0.08);
+  --shadow-card: 0 1px 3px rgba(28, 25, 23, 0.06);
+
+  /* Updated dynamically by app.js ResizeObserver; safe CSS fallback */
+  --sticky-bar-height: 5.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Base & Reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-wrap: break-word;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Visually hidden utility (accessible to screen readers) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Global Unmistakable Focus Indicators
+   -------------------------------------------------------------------------- */
+:is(a, button, input, summary, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+/* Fallback for browsers without :focus-visible */
+@supports not selector(:focus-visible) {
+  :is(a, button, input, summary, [tabindex]):focus {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+/* Programmatic focus targets (main landmark / section headings) */
+main[tabindex="-1"]:focus-visible,
+.panel-heading[tabindex="-1"]:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+/* Skip Link */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -100%;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  background-color: var(--ink-primary);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 0.75rem;
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Page Shell & Header
+   -------------------------------------------------------------------------- */
+.page-shell {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.recipe-header {
+  padding: 1.25rem 0.75rem 1rem;
+}
+
+.recipe-eyebrow {
+  margin: 0 0 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.recipe-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 6vw, 2.5rem);
+  line-height: 1.18;
+  color: var(--ink-primary);
+}
+
+.recipe-summary {
+  margin: 0 0 1rem;
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  color: var(--ink-secondary);
+}
+
+/* Recipe Metadata Grid (2x2 at 320px, 4x1 at >= 520px) */
+.recipe-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.meta-item dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.meta-item dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Sticky Controls: Compact Servings Bar + Mobile Tab Switcher
+   -------------------------------------------------------------------------- */
+.sticky-controls {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sticky);
+  padding: 0.5rem 0.75rem;
+}
+
+.servings-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.servings-stepper-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.servings-label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+}
+
+.stepper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;  /* 44px touch target */
+  height: 2.75rem; /* 44px touch target */
+  padding: 0;
+  font-family: inherit;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-primary);
+  background-color: var(--bg-subtle);
+  border: 1.5px solid var(--border-control);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.stepper-btn:first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.stepper-btn:last-child {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.stepper-btn:hover:not([aria-disabled="true"]) {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.stepper-btn[aria-disabled="true"] {
+  background-color: var(--bg-canvas);
+  color: var(--ink-muted);
+  border-color: var(--border-subtle);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Bring focused stepper control above sibling borders so focus ring is never clipped */
+.stepper-btn:focus-visible,
+.servings-input:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+.servings-input {
+  width: 3.25rem;
+  height: 2.75rem;
+  padding: 0 0.25rem;
+  font-family: inherit;
+  font-size: 1rem; /* >= 16px prevents iOS zoom on focus */
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink-primary);
+  background-color: var(--bg-surface);
+  border-top: 1.5px solid var(--border-control);
+  border-bottom: 1.5px solid var(--border-control);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.servings-input::-webkit-inner-spin-button,
+.servings-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.servings-hint {
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.scale-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background-color: var(--accent-tint);
+  border: 1px solid #e7bba8;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background-color: var(--accent-tint);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  max-width: 100%;
+  text-align: center;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.reset-btn:hover {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.print-servings-note {
+  display: none;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Narrow-Screen Sticky Tab Switcher (< 768px)
+   -------------------------------------------------------------------------- */
+.section-nav {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tablist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: 2.75rem; /* 44px touch target */
+  padding: 0.375rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  background-color: var(--bg-subtle);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.tab-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.tab-btn[aria-selected="true"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-count {
+  flex: 0 0 auto;
+  padding: 0.0625rem 0.4375rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background-color: rgba(28, 25, 23, 0.09);
+  color: var(--ink-primary);
+}
+
+.tab-btn[aria-selected="true"] .tab-count {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Main Recipe Layout & Panels
+   -------------------------------------------------------------------------- */
+.recipe-layout {
+  padding: 1rem 0.75rem 2rem;
+}
+
+.recipe-panel {
+  min-width: 0;
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border-subtle);
+}
+
+.panel-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1.25;
+  color: var(--ink-primary);
+}
+
+.panel-subtext {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+}
+
+.text-action-btn {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.625rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+  background-color: transparent;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.text-action-btn:hover {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Ingredients List
+   -------------------------------------------------------------------------- */
+.ingredients-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ingredient-group-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ingredient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.ingredient-item {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ingredient-item:last-child {
+  border-bottom: 0;
+}
+
+.ingredient-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 2.75rem; /* 44px comfortable tap target */
+  padding: 0.6875rem 0.75rem;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.ingredient-label:hover {
+  background-color: var(--bg-canvas);
+}
+
+.ingredient-checkbox {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.ingredient-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.ingredient-qty {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.ingredient-unit {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.ingredient-note {
+  color: var(--ink-secondary);
+}
+
+.ingredient-item[data-checked="true"] .ingredient-text,
+.ingredient-item[data-checked="true"] .ingredient-qty,
+.ingredient-item[data-checked="true"] .ingredient-unit {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.ingredient-item[data-checked="true"] .ingredient-label {
+  background-color: #f8f5f0;
+}
+
+/* --------------------------------------------------------------------------
+   Inline Narrow-Screen Quick Ingredients Reference (<details>)
+   -------------------------------------------------------------------------- */
+.quick-ingredients {
+  margin-bottom: 1rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.quick-ingredients-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background-color: var(--accent-tint);
+  border-radius: calc(var(--radius-md) - 2px);
+  cursor: pointer;
+  list-style: none;
+}
+
+.quick-ingredients-summary::-webkit-details-marker {
+  display: none;
+}
+
+.quick-ingredients[open] .quick-ingredients-summary {
+  border-radius: calc(var(--radius-md) - 2px) calc(var(--radius-md) - 2px) 0 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.summary-chevron {
+  flex: 0 0 auto;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 150ms ease;
+  margin-right: 0.25rem;
+}
+
+.quick-ingredients[open] .summary-chevron {
+  transform: rotate(-135deg);
+}
+
+.quick-ingredients-body {
+  padding: 0.625rem 0.75rem;
+}
+
+.quick-ref-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.quick-ref-item {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-primary);
+  padding-bottom: 0.375rem;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.quick-ref-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.quick-ref-item[data-checked="true"] {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+/* --------------------------------------------------------------------------
+   Method Steps
+   -------------------------------------------------------------------------- */
+.method-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.method-step {
+  padding: 1rem 0.875rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.method-step[data-completed="true"] {
+  background-color: var(--success-tint);
+  border-color: var(--success-border);
+  border-left-color: var(--success);
+}
+
+.step-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.625rem;
+}
+
+.step-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--ink-primary);
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.method-step[data-completed="true"] .step-badge {
+  background-color: var(--success);
+}
+
+.step-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  padding: 0.3125rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background-color: var(--bg-subtle);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.step-toggle:hover {
+  background-color: var(--bg-hover);
+}
+
+.step-toggle[aria-pressed="true"] {
+  background-color: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.step-body {
+  margin: 0;
+  max-width: 65ch;
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: var(--ink-primary);
+}
+
+.method-step[data-completed="true"] .step-body {
+  color: var(--ink-secondary);
+}
+
+.inline-amount {
+  font-weight: 700;
+  color: var(--accent-ink);
+  background-color: var(--accent-tint);
+  padding: 0.05em 0.35em;
+  border-radius: 0.25rem;
+}
+
+.method-step[data-completed="true"] .inline-amount {
+  color: var(--success);
+  background-color: rgba(22, 101, 52, 0.1);
+}
+
+.step-tip {
+  margin: 0.625rem 0 0;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.875rem;
+  color: var(--ink-secondary);
+  background-color: var(--bg-canvas);
+  border-radius: var(--radius-sm);
+}
+
+.noscript-note {
+  margin: 0 0 0.75rem;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  background-color: var(--accent-tint);
+  color: var(--accent-ink);
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+.recipe-footer {
+  padding: 1rem 0.75rem 2rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+}
+
+.recipe-footer p {
+  margin: 0;
+}
+
+.recipe-footer kbd {
+  display: inline-block;
+  padding: 0.0625rem 0.375rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-radius: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (min-width: 480px) {
+  .recipe-header,
+  .sticky-controls,
+  .recipe-layout,
+  .recipe-footer {
+    padding-inline: 1.25rem;
+  }
+
+  .recipe-meta {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .method-step {
+    padding: 1.125rem 1.25rem;
+  }
+}
+
+/* Desktop / Wide Viewports (>= 768px): Sticky Ingredients + Scrollable Method */
+@media (min-width: 768px) {
+  .recipe-header,
+  .sticky-controls,
+  .recipe-layout,
+  .recipe-footer {
+    padding-inline: 2rem;
+  }
+
+  .recipe-header {
+    padding-top: 2rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .sticky-controls {
+    margin-inline: 2rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* Tab switcher and inline quick reference are narrow-screen helpers */
+  .section-nav,
+  .quick-ingredients {
+    display: none !important;
+  }
+
+  .recipe-layout {
+    display: grid;
+    grid-template-columns: minmax(270px, 360px) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+  }
+
+  /* Both panels are always visible side by side on desktop */
+  .recipe-panel {
+    display: block !important;
+  }
+
+  .ingredients-panel {
+    position: sticky;
+    top: calc(var(--sticky-bar-height) + 1rem);
+    max-height: calc(100vh - var(--sticky-bar-height) - 2rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion & High Contrast Support
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(a, button, input, summary, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .tab-btn[aria-selected="true"],
+  .step-toggle[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Print-Friendly Styles
+   -------------------------------------------------------------------------- */
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .skip-link,
+  .section-nav,
+  .quick-ingredients,
+  .servings-stepper-group,
+  .reset-btn,
+  .text-action-btn,
+  .step-toggle,
+  .recipe-footer {
+    display: none !important;
+  }
+
+  .sticky-controls {
+    position: static;
+    box-shadow: none;
+    border: 0;
+    padding: 0 0 0.75rem;
+  }
+
+  .print-servings-note {
+    display: block;
+    font-size: 11pt;
+  }
+
+  .recipe-layout {
+    display: block;
+    padding: 0;
+  }
+
+  .recipe-panel,
+  .recipe-panel[hidden] {
+    display: block !important;
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin-bottom: 1.5rem;
+  }
+
+  .recipe-meta,
+  .ingredient-list,
+  .method-step {
+    box-shadow: none;
+    border-color: #999999;
+    background: #ffffff !important;
+  }
+
+  .method-step {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .inline-amount {
+    background: transparent;
+    color: #000000;
+    padding: 0;
+  }
+}
