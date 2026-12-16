@@ -732,10 +732,14 @@
         badge.setAttribute('aria-hidden', 'true');
         badge.textContent = String(step.number);
 
-        const titleText = document.createElement('span');
-        titleText.textContent = `Step ${step.number}: ${step.title}`;
+        const srPrefix = document.createElement('span');
+        srPrefix.className = 'sr-only';
+        srPrefix.textContent = `Step ${step.number}: `;
 
-        heading.append(badge, titleText);
+        const titleText = document.createElement('span');
+        titleText.textContent = step.title;
+
+        heading.append(badge, srPrefix, titleText);
 
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
