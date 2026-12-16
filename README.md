@@ -123,7 +123,7 @@ The checklist below maps directly to the five reviewer acceptance criteria.
 2. Confirm the focus highlight advances strictly in visual reading order without ever getting trapped or jumping backward.
 
 ### 4. Unmistakable Visible Focus Indicators
-- [x] Custom `:focus-visible` style (`outline: 3px solid #005fcc; outline-offset: 2px;`) applied globally to all interactive controls (`a`, `button`, `input`, `summary`, `[tabindex]`) with `6.08:1` contrast against white surfaces (`5.7:1` against the page canvas).
+- [x] Custom `:focus-visible` style (`outline: 3px solid #005fcc; outline-offset: 2px;`) applied globally to all interactive controls (`a`, `button`, `input`, `summary`, `[tabindex]`) with `5.98:1` contrast against white surfaces (`5.60:1` against the page canvas).
 - [x] Focused stepper buttons and inputs elevate via `z-index: 2` so adjacent borders never clip the focus ring.
 - [x] Forced-colors (`@media (forced-colors: active)`) and reduced-motion (`@media (prefers-reduced-motion: reduce)`) media queries are supported.
 

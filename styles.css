@@ -28,7 +28,7 @@
   --border-control: #78716c; /* 4.8:1 on #fff (exceeds WCAG 1.4.11 3:1) */
 
   /* Unmistakable high-contrast keyboard focus ring */
-  --focus-color: #005fcc;   /* 6.08:1 on #fff, 5.7:1 on #faf7f2 */
+  --focus-color: #005fcc;   /* 5.98:1 on #fff, 5.60:1 on #faf7f2 */
   --focus-width: 3px;
   --focus-offset: 2px;
 
